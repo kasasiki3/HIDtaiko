@@ -294,7 +294,9 @@ const hidReadAll = () => hidBurst(0x03, CFG_SYNC, CFG_N * 2 + 1, 3000, CFG_N_OLD
 const hidReadStat = () => hidBurst(0x05, CFG_SYNC_STAT, CFG_STAT_N * 2);
 
 document.getElementById("hidConnection").addEventListener("click", async () => {
-  if (!navigator.hid && navigator.usb) return usbConnect();
+  // Android Chrome は 157 から WebHID を持つが、接続器が選択画面に出ないため WebUSB(CDC) を優先する
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  if (navigator.usb && (!navigator.hid || isAndroid)) return usbConnect();
   if (!navigator.hid) { setDot("error"); setStatus("hidUnsupported"); return; }
   try {
     setDot("connecting");
