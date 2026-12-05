@@ -70,8 +70,8 @@ const MSG = {
   hidConnected:["接続済み", "Connected"],
   hidUnsupported:["このブラウザでは接続できません。パソコン版の Chrome / Edge か、Android の Chrome で開いてください（iPhone・Safari・Firefox は非対応です）",
                   "This browser cannot connect. Open this page in desktop Chrome / Edge or Chrome for Android (iPhone, Safari and Firefox are not supported)"],
-  hidNotFound: ["デバイスが見つかりません。USBケーブルを挿し直してもう一度お試しください（充電専用ケーブルでは認識しません）",
-                "No device found. Re-plug the USB cable and try again (charge-only cables will not work)"],
+  hidNotFound: ["デバイスが見つかりません。USBケーブルを挿し直してもう一度お試しください（充電専用ケーブルでは認識しません）。スマートフォンでは Chrome の「PC版サイト」をオフにしてください",
+                "No device found. Re-plug the USB cable and try again (charge-only cables will not work). On a phone, turn off Chrome's \"Desktop site\""],
   usbNotFound: ["接続器が見つかりません。スマートフォンからは PC モードの接続器にだけ接続できます。USBを挿し直してもう一度お試しください",
                 "No device found. Phones can only connect to a device in PC mode. Re-plug the USB cable and try again"],
   modeSwitched:["保存・切替完了", "Saved and switched"],
@@ -295,7 +295,8 @@ const hidReadStat = () => hidBurst(0x05, CFG_SYNC_STAT, CFG_STAT_N * 2);
 
 document.getElementById("hidConnection").addEventListener("click", async () => {
   // Android Chrome は 157 から WebHID を持つが、接続器が選択画面に出ないため WebUSB(CDC) を優先する
-  const isAndroid = /Android/i.test(navigator.userAgent);
+  // 「PC版サイトを表示」ではUAからAndroidが消えるので、UA-CHのplatformも見る
+  const isAndroid = /Android/i.test(navigator.userAgent) || navigator.userAgentData?.platform === "Android";
   if (navigator.usb && (!navigator.hid || isAndroid)) return usbConnect();
   if (!navigator.hid) { setDot("error"); setStatus("hidUnsupported"); return; }
   try {
